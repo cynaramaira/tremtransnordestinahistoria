@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transnordestina: A Viagem no Tempo pelos Trilhos de PE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --laranja-jamildo: #f83d03;
+            --azul-jamildo: #024796;
+            --fundo: #e8e2d8; /* Um tom de papel antigo */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--fundo);
+            color: #3d2c1d;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: var(--laranja-jamildo); border-radius: 10px; }
+
+        .jamildo-logo {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 50;
+        }
+        .jamildo-logo img {
+            width: 120px;
+        }
+        
+        #scene-container {
+            width: 100%;
+            height: 400vh; /* Altura total da cena para rolagem vertical */
+            position: relative;
+        }
+        
+        .parallax-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/old-map.png');
+            z-index: -1;
+        }
+
+        #timeline-track {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 100%;
+            background: #5c5c5c;
+        }
+        #timeline-track::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 100%;
+            background-image: repeating-linear-gradient(0deg, #5c5c5c 0, #5c5c5c 2px, transparent 2px, transparent 20px);
+            left: -5px;
+        }
+
+        #train {
+            position: sticky;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 120px;
+            z-index: 10;
+            transform: translateX(calc(-50% - 10px)) rotate(90deg);
+            margin-bottom: 50vh; /* Pushes content down */
+        }
+        
+        .station {
+            position: absolute;
+            left: 50%;
+            width: 90%;
+            max-width: 800px;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+        }
+
+        .station:nth-child(odd) {
+           flex-direction: row-reverse;
+        }
+        
+        .station-marker {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background: var(--azul-jamildo);
+            border: 5px solid var(--fundo);
+            border-radius: 50%;
+            z-index: 5;
+        }
+
+        .info-card-wrapper {
+             width: calc(50% - 40px);
+             opacity: 0;
+             transition: opacity 0.5s, transform 0.5s;
+        }
+        
+        .station.active .info-card-wrapper {
+            opacity: 1;
+        }
+        
+        .station:nth-child(even) .info-card-wrapper {
+             transform: translateX(-20px);
+        }
+
+        .station:nth-child(odd) .info-card-wrapper {
+             transform: translateX(20px);
+        }
+
+        .station.active .info-card-wrapper {
+             transform: translateX(0);
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border: 2px solid #c9c1b6;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        #initial-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            z-index: 20;
+            transition: opacity 0.5s ease;
+        }
+        #initial-message h1 { font-size: 1.8rem; font-weight: 900; }
+        #initial-message p { color: #ccc; margin-top: 0.5rem; }
+
+        @media (max-width: 768px) {
+            #train {
+                transform: translateX(-50%) rotate(90deg) scale(0.8);
+                left: 10px;
+            }
+            #timeline-track {
+                left: 45px;
+            }
+            .station, .station:nth-child(odd) {
+                flex-direction: row;
+                justify-content: flex-end;
+                left: 0;
+                transform: none;
+                width: 100%;
+                padding-left: 80px;
+            }
+            .station-marker {
+                left: 45px;
+            }
+            .info-card-wrapper {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <a href="https://jamildo.com" target="_blank" class="jamildo-logo">
+        <img src="https://jamildo.com/media/uploads/logojamildo.png" alt="Logo Jamildo"
+             onerror="this.onerror=null;this.src='https://placehold.co/120x40/024796/ffffff?text=Jamildo';">
+    </a>
+
+    <div id="initial-message" class="fade-in">
+        <h1>A Longa Jornada da Transnordestina</h1>
+        <p>Role para baixo para viajar pela história do trecho pernambucano da ferrovia.</p>
+    </div>
+
+    <div id="scene-container">
+        <div class="parallax-bg"></div>
+        <div id="timeline-track"></div>
+        <div id="train">
+            <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 100H180V110H20z" fill="#333"/>
+                <circle cx="50" cy="105" r="15" fill="#555" stroke="white" stroke-width="2"/>
+                <circle cx="150" cy="105" r="15" fill="#555" stroke="white" stroke-width="2"/>
+                <path d="M10 40H190V100H10z" fill="var(--azul-jamildo)"/>
+                <path d="M150 20H190V40H150z" fill="var(--laranja-jamildo)"/>
+                <rect x="20" y="50" width="50" height="30" fill="#fff" fill-opacity="0.3"/>
+            </svg>
+        </div>
+        
+        <!-- ESTAÇÕES DA LINHA DO TEMPO -->
+        <div class="station" style="top: 15%;">
+            <div class="station-marker"></div>
+             <div class="info-card-wrapper">
+                <div class="info-card">
+                    <h3 class="font-bold text-xl mb-2 text-[var(--azul-jamildo)]">1997-2006: O Início e a Concessão</h3>
+                    <p class="text-sm">A malha ferroviária do Nordeste é concedida à iniciativa privada. O projeto da Transnordestina começa a ser planejado, com obras oficialmente iniciadas em 2006, na gestão do presidente Lula, para conectar o Piauí aos portos de Suape e Pecém.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="station" style="top: 30%;">
+            <div class="station-marker"></div>
+            <div class="info-card-wrapper">
+                <div class="info-card">
+                    <h3 class="font-bold text-xl mb-2 text-[var(--azul-jamildo)]">2013-2016: Atrasos e Suspensão</h3>
+                    <p class="text-sm">A primeira previsão de conclusão da ferrovia, em 2013, não é cumprida. Em 2016, as obras do trecho pernambucano (Salgueiro-Suape) são oficialmente suspensas por inviabilidade econômica, com apenas 38% do trajeto executado.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="station" style="top: 45%;">
+            <div class="station-marker"></div>
+            <div class="info-card-wrapper">
+                <div class="info-card">
+                    <h3 class="font-bold text-xl mb-2 text-[var(--azul-jamildo)]">2017-2019: Paralisação e Incerteza</h3>
+                    <p class="text-sm">O Tribunal de Contas da União (TCU) suspende os repasses de recursos federais para a obra, alegando irregularidades. Em 2019, há uma tentativa de retomada com aporte da CSN, mas sem avanços físicos significativos no trecho de Pernambuco.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="station" style="top: 60%;">
+            <div class="station-marker"></div>
+            <div class="info-card-wrapper">
+                <div class="info-card">
+                    <h3 class="font-bold text-xl mb-2 text-[var(--azul-jamildo)]">2022: A Devolução do Trecho</h3>
+                    <p class="text-sm">A concessionária TLSA devolve oficialmente o trecho Salgueiro-Suape ao governo federal, alegando inviabilidade econômica. O projeto é reconfigurado para priorizar apenas a conexão do Piauí com o Porto do Pecém, no Ceará, excluindo Pernambuco.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="station" style="top: 75%;">
+            <div class="station-marker"></div>
+            <div class="info-card-wrapper">
+                <div class="info-card">
+                    <h3 class="font-bold text-xl mb-2 text-[var(--azul-jamildo)]">2024-2025: A Retomada e o Futuro</h3>
+                    <p class="text-sm">O Governo Federal anuncia a reintegração de Pernambuco ao projeto. A Infra S.A. contrata estudos para o trecho Salgueiro-Suape, e o edital para a retomada das obras é previsto para outubro de 2025, com um orçamento inicial de R$ 450 milhões para os 370km restantes.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const stations = document.querySelectorAll('.station');
+        const initialMessage = document.getElementById('initial-message');
+        let messageHidden = false;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                entry.target.classList.toggle('active', entry.isIntersecting);
+            });
+        }, { root: null, threshold: 0.6 });
+
+        stations.forEach(station => {
+            observer.observe(station);
+        });
+        
+        window.addEventListener('scroll', () => {
+            if (!messageHidden && window.scrollY > 50) {
+                initialMessage.style.opacity = '0';
+                initialMessage.style.pointerEvents = 'none';
+                messageHidden = true;
+            } else if (messageHidden && window.scrollY <= 50) {
+                 initialMessage.style.opacity = '1';
+                 initialMessage.style.pointerEvents = 'auto';
+                 messageHidden = false;
+            }
+        });
+    });
+    </script>
+</body>
+</html>
+

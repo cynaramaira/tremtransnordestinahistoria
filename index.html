@@ -56,17 +56,10 @@
             top: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 10px;
+            width: 10px; /* Trilho fino */
             height: 100%;
             background: #5c5c5c;
-        }
-        #timeline-track::before {
-            content: '';
-            position: absolute;
-            width: 20px;
-            height: 100%;
             background-image: repeating-linear-gradient(0deg, #5c5c5c 0, #5c5c5c 2px, transparent 2px, transparent 20px);
-            left: -5px;
         }
 
         #train {
@@ -76,22 +69,26 @@
             width: 200px;
             height: 120px;
             z-index: 10;
-            transform: translateX(calc(-50% - 10px)) rotate(90deg);
-            margin-bottom: 50vh; /* Pushes content down */
+            transform: translateX(calc(-50% - 5px)) rotate(90deg); /* Trem na vertical */
+            margin-bottom: 50vh; 
         }
         
         .station {
             position: absolute;
-            left: 50%;
-            width: 90%;
-            max-width: 800px;
-            transform: translateX(-50%);
+            left: 0;
+            width: 100%;
+            padding: 0 20px; /* Espaçamento das bordas */
             display: flex;
             align-items: center;
         }
 
-        .station:nth-child(odd) {
-           flex-direction: row-reverse;
+        /* Ímpares (1, 3, 5) à direita */
+        .station:nth-child(odd) { 
+           justify-content: flex-end;
+        }
+        /* Pares (2, 4) à esquerda */
+        .station:nth-child(even) {
+           justify-content: flex-start;
         }
         
         .station-marker {
@@ -108,7 +105,9 @@
         }
 
         .info-card-wrapper {
-             width: calc(50% - 40px);
+             /* A mágica acontece aqui: define a largura máxima e a posição */
+             width: calc(50% - 100px); /* Metade da tela menos um espaçamento para o trem */
+             max-width: 350px;
              opacity: 0;
              transition: opacity 0.5s, transform 0.5s;
         }
@@ -155,30 +154,6 @@
         }
         #initial-message h1 { font-size: 1.8rem; font-weight: 900; }
         #initial-message p { color: #ccc; margin-top: 0.5rem; }
-
-        @media (max-width: 768px) {
-            #train {
-                transform: translateX(-50%) rotate(90deg) scale(0.8);
-                left: 10px;
-            }
-            #timeline-track {
-                left: 45px;
-            }
-            .station, .station:nth-child(odd) {
-                flex-direction: row;
-                justify-content: flex-end;
-                left: 0;
-                transform: none;
-                width: 100%;
-                padding-left: 80px;
-            }
-            .station-marker {
-                left: 45px;
-            }
-            .info-card-wrapper {
-                width: 100%;
-            }
-        }
     </style>
 </head>
 <body class="antialiased">
